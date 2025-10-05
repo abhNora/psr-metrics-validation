@@ -1,0 +1,64 @@
+---
+title: "Section X: 'title in the paper for section type I error' "
+subtitle: "Type I error analysis"
+author: "Nora Amama Ben Hassun, Jordi Cortés Martínez, Daniel Fernández"
+output: 
+  html_document:
+    toc: yes
+    toc_depth: 3
+    toc_float: true
+    number_sections: no
+    code_folding: hide 
+    theme: "spacelab"
+    df_print: "paged"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE,
+                      warning = FALSE,
+                      message = FALSE,
+                      fig.align = "center",
+                      out.width = "100%")
+```
+
+```{r libraries, warning=FALSE, message=FALSE, include=FALSE}
+require(caret)
+require(doParallel)
+require(foreach)
+require(ggplot2)
+require(tidyr)
+require(dplyr)
+require(purrr)
+require(kableExtra)
+```
+
+```{r functions}
+# Source functions for analysis
+source(file.path("../02 Functions/summary_stats.R"))
+
+
+```
+
+# Synthpop Methodology  
+
+```{r dataSynthMeth}
+load(file.path("../03 Workspace/SynthpopMethodology.RData"))
+
+# Prepare data
+df_synmeth <- results %>% 
+  map_df(as_tibble) %>% 
+  pivot_longer(cols = c("pMSE", "specks", "po50"),
+               names_to  = "metric",
+               values_to = "value")
+```
+
+## Calculate main descriptive statistics in order to have a summary table.
+
+```{r descriptiveStat}
+df_synmeth %>% 
+  select(N, p, metric,value) %>% 
+  summary_stats() 
+```
+
+## Descriptive boxplot for each scenario and metric
+
