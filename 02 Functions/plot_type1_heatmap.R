@@ -4,7 +4,7 @@ plot_type1_heatmap <- function(type1_summary,
   df <- type1_summary %>%
     mutate(
       # enforce factor ordering
-      N     = as.factor(N),
+      N     = as.factor(N/2),
       p     = as.factor(p),
       label = sprintf("%.1f (%.1f)", phat, sd) # label as "phat (sd)"
     )

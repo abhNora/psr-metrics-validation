@@ -1,14 +1,16 @@
 summarize_type1_error <- function(results, alpha = 0.05) {
   purrr::imap_dfr(results, function(sim, scenario) {
     # extract scenario parameters
+    N  <- sim$N
+    p  <- sim$p
     n1 <- sim$n1_metrics[1]
     n2 <- sim$n2_metrics[1]
-    N  <- sim$N_metrics[1]
-    c0 <- n2 / (n1 + n2)
-    p  <- sim$p
+    n  <- sim$N_metrics[1]
+    c0 <- sim$c_metrics[1]
+    
     
     # thresholds for pMSE (scaled chi-square)
-    scale_fac <- ((1 - c0) * c0) / N
+    scale_fac <- ((1 - c0) * c0) / n
     upper_p   <- stats::qchisq(1 - alpha, df = p) * scale_fac
     
     # threshold for SPECKS (asymptotic KS)
@@ -18,10 +20,10 @@ summarize_type1_error <- function(results, alpha = 0.05) {
     
     # thresholds for PO50 (Binomial on percent scale)
     p0       <- c0^2 + (1 - c0)^2 # P(correct by chance)
-    lower_k  <- stats::qbinom(alpha/2, N, p0)
-    upper_k  <- stats::qbinom(1 - alpha/2, N, p0)
-    lower_po <- (100 * lower_k / N) - 50
-    upper_po <- (100 * upper_k / N) - 50
+    lower_k  <- stats::qbinom(alpha/2, n, p0)
+    upper_k  <- stats::qbinom(1 - alpha/2, n, p0)
+    lower_po <- (100 * lower_k / n) - 50
+    upper_po <- (100 * upper_k / n) - 50
     
     # number of replicates
     R <- length(sim$pMSE)
@@ -44,9 +46,11 @@ summarize_type1_error <- function(results, alpha = 0.05) {
       cv    <- sdv / phat
       
       tibble::tibble(
-        N       = sim$N,
+        N       = N,
         p       = p,
-        n       = N,
+        n       = n,
+        n1      = n1,
+        n2      = n2,
         metric  = metric,
         LCL     = lcl,
         phat    = phat,
