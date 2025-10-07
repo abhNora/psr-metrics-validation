@@ -35,8 +35,13 @@ require(kableExtra)
 ```{r functions}
 # Source functions for analysis
 source(file.path("../02 Functions/summary_stats.R"))
-
-
+source(file.path("../02 Functions/plot_metric_boxplot.R"))
+source(file.path("../02 Functions/pMSE_null_dens.R"))
+source(file.path("../02 Functions/specks_null_dens.R"))
+source(file.path("../02 Functions/po50_null_dens.R"))
+source(file.path("../02 Functions/plot_empirical_theoretical.R"))
+source(file.path("../02 Functions/summarize_type1_error.R"))
+source(file.path("../02 Functions/plot_type1_heatmap.R"))
 ```
 
 # Synthpop Methodology  
@@ -49,16 +54,177 @@ df_synmeth <- results %>%
   map_df(as_tibble) %>% 
   pivot_longer(cols = c("pMSE", "specks", "po50"),
                names_to  = "metric",
-               values_to = "value")
+               values_to = "value",
+               names_transform = list(metric = as.factor))
 ```
 
 ## Calculate main descriptive statistics in order to have a summary table.
 
-```{r descriptiveStat}
+```{r descriptiveStatSynthMeth}
 df_synmeth %>% 
   select(N, p, metric,value) %>% 
   summary_stats() 
 ```
 
 ## Descriptive boxplot for each scenario and metric
+
+```{r descriptivePlotSynthMeth}
+df_synmeth %>% 
+  plot_metric_boxplot()
+```
+
+## Calculate the theoretical distributions of the metrics for each of the scenarios.  
+
+```{r theoDensitySynthMeth}
+# Get parameters used in simulation
+## N: initial sample size
+## p: initial number of variables
+## n1_metrics: OD sample size used to calculate metrics
+## n2_metrics: SD sample size used to calculate metrics
+## N_metrics: total sample size used to calculate metrics
+## c_metrics: SD proportion used to calculate metrics
+param_sim <- df_synmeth[, 1:(ncol(df_synmeth)-2)] %>% distinct()
+
+# pMSE theoretical distribution 
+pMSE_null <- param_sim %>% pMSE_null_dens()
+
+# SPECKS theoretical distribution
+specks_null <- param_sim %>% specks_null_dens()
+
+# PO50 theoretical distribution
+po50_null <- param_sim %>% po50_null_dens()
+```
+
+## Generate Empirical vs. Theoretical Density Plots for All Scenarios
+
+### pMSE  
+
+```{r empTheoPMSESynthMeth}
+pMSE_emp <- df_synmeth %>% filter(metric == 'pMSE') 
+
+plot_empirical_theoretical(pMSE_emp, pMSE_null, "pMSE")
+```
+
+### SPECKS  
+
+```{r empTheoSPECKSSynthMeth}
+specks_emp <- df_synmeth %>% filter(metric == 'specks') 
+
+plot_empirical_theoretical(specks_emp, specks_null, "SPECKS")
+```
+
+### PO50  
+
+```{r empTheopo50SynthMeth}
+po50_emp <- df_synmeth %>% filter(metric == 'po50') 
+
+plot_empirical_theoretical(po50_emp, po50_null, "PO50")
+```
+
+## Type I Error Rates  
+
+### Summary  
+
+```{r summaryTypeIerrorSynthMeth}
+(type1_summary <- summarize_type1_error(results))
+```
+
+### Heatmap  
+
+```{r heatmapSynthMeth}
+plot_type1_heatmap(type1_summary, sample_sizes, num_variables)
+```
+
+# Train/test  
+
+```{r dataTT}
+load(file.path("../03 Workspace/TrainTestApproach.RData"))
+
+# Prepare data
+df_TT <- results %>% 
+  map_df(as_tibble) %>% 
+  pivot_longer(cols = c("pMSE", "specks", "po50"),
+               names_to  = "metric",
+               values_to = "value",
+               names_transform = list(metric = as.factor))
+```
+
+## Calculate main descriptive statistics in order to have a summary table.
+
+```{r descriptiveStatTT}
+df_TT %>% 
+  select(N, p, metric,value) %>% 
+  summary_stats() 
+```
+
+## Descriptive boxplot for each scenario and metric
+
+```{r descriptivePlotTT}
+df_TT %>% 
+  plot_metric_boxplot()
+```
+
+## Calculate the theoretical distributions of the metrics for each of the scenarios.  
+
+```{r theoDensityTT}
+# Get parameters used in simulation
+## N: initial sample size
+## p: initial number of variables
+## n1_metrics: OD sample size used to calculate metrics
+## n2_metrics: SD sample size used to calculate metrics
+## N_metrics: total sample size used to calculate metrics
+## c_metrics: SD proportion used to calculate metrics
+param_sim <- df_TT[, 1:(ncol(df_TT)-2)] %>% distinct()
+
+# pMSE theoretical distribution 
+pMSE_null <- param_sim %>% pMSE_null_dens()
+
+# SPECKS theoretical distribution
+specks_null <- param_sim %>% specks_null_dens()
+
+# PO50 theoretical distribution
+po50_null <- param_sim %>% po50_null_dens()
+```
+
+## Generate Empirical vs. Theoretical Density Plots for All Scenarios
+
+### pMSE  
+
+```{r empTheoPMSETT}
+pMSE_emp <- df_TT %>% filter(metric == 'pMSE') 
+
+plot_empirical_theoretical(pMSE_emp, pMSE_null, "pMSE")
+```
+
+### SPECKS  
+
+```{r empTheoSPECKSTT}
+specks_emp <- df_TT %>% filter(metric == 'specks') 
+
+plot_empirical_theoretical(specks_emp, specks_null, "SPECKS")
+```
+
+### PO50  
+
+```{r empTheopo50TT}
+po50_emp <- df_TT %>% filter(metric == 'po50') 
+
+plot_empirical_theoretical(po50_emp, po50_null, "PO50")
+```
+
+## Type I Error Rates  
+
+### Summary  
+
+```{r summaryTypeIerrorTT}
+(type1_summary <- summarize_type1_error(results))
+```
+
+### Heatmap  
+
+```{r heatmapTT}
+plot_type1_heatmap(type1_summary, sample_sizes, num_variables)
+```
+
+
 

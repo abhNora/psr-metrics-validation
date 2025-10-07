@@ -1,0 +1,42 @@
+specks_null_dens <- function(df, n_points = 10000) {
+  # -- SPECKS via numeric derivative of the exact CDF --
+  df %>%
+    purrr::pmap_dfr(function(N, p, n1_metrics, n2_metrics, N_metrics, c_metrics) {
+      # -- SPECKS via numeric derivative of the exact CDF --
+      # grid of d’s (KS-statistic) from 0..1
+      x_ks <- seq(0, 1, length.out = n_points)
+      # small step for central difference
+      eps  <- x_ks[2] - x_ks[1]
+      
+      # exact CDF function from stats
+      cdf_KS <- function(d) stats::psmirnov(d,
+                                            sizes = c(n1_metrics, n2_metrics),
+                                            exact = FALSE,
+                                            simulate = FALSE)
+      
+      # approximate PDF = F'(d)
+      dens_ks <- sapply(x_ks, function(d) {
+        # clamp arguments to [0,1]
+        up   <- min(d + eps, 1)
+        down <- max(d - eps, 0)
+        (cdf_KS(up) - cdf_KS(down)) / (up - down)
+      })
+      
+      # now clamp tiny negative numerical artifacts
+      dens_ks <- pmax(dens_ks, 0)
+      
+      specks_null <- tibble::tibble(
+        N = N,
+        p = p,
+        n1_metrics = n1_metrics,
+        n2_metrics = n2_metrics,
+        N_metrics = N_metrics,
+        c_metrics = c_metrics,
+        x = x_ks,
+        density = dens_ks
+      )
+      
+    })
+}
+
+
