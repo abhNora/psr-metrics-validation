@@ -1,0 +1,339 @@
+---
+title: "Section X: 'title in the paper for section Statistical Power' "
+subtitle: "Statistical Power analysis"
+author: "Nora Amama Ben Hassun, Jordi Cortés Martínez, Daniel Fernández"
+output: 
+  html_document:
+    toc: yes
+    toc_depth: 3
+    toc_float: true
+    number_sections: no
+    code_folding: hide 
+    theme: "spacelab"
+    df_print: "paged"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE,
+                      warning = FALSE,
+                      message = FALSE,
+                      fig.align = "center",
+                      out.width = "100%")
+```
+
+```{r libraries, warning=FALSE, message=FALSE, include=FALSE}
+require(caret)
+require(doParallel)
+require(foreach)
+require(ggplot2)
+require(tidyr)
+require(dplyr)
+require(purrr)
+require(kableExtra) 
+```
+
+```{r functions}
+# Source functions for analysis
+source(file.path("../02 Functions/summarize_stat_power_specks.R"))
+source(file.path("../02 Functions/summarize_stat_power_po50.R"))
+source(file.path("../02 Functions/summarize_stat_power_pMSE.R"))
+source(file.path("../02 Functions/plot_power_evolution.R"))
+```
+
+# Scenario 1: Different mean (moment 1) 
+
+```{r dataMeanTT}
+load(file.path("../03 Workspace/StatPowerMean-SPECKSpo50.RData"))
+
+# Prepare data for SPECKS and PO50
+df_mean_TT <- results %>% 
+  map_df(as_tibble) %>% 
+  pivot_longer(cols = c("specks", "po50"),
+               names_to  = "metric",
+               values_to = "value",
+               names_transform = list(metric = as.factor)) %>%
+  mutate(delta = delta - 10)
+
+load(file.path("../03 Workspace/StatPowerMean-pMSE.RData"))
+
+# Prepare data for pMSE
+df_mean_SynthMeth <- results %>% 
+  map_df(as_tibble) %>% 
+  pivot_longer(cols = c("pMSE"),
+               names_to  = "metric",
+               values_to = "value",
+               names_transform = list(metric = as.factor)) %>%
+  mutate(delta = delta - 10)
+
+```
+
+## Summarize Statistical Power Rates Across All Scenario
+
+### SPECKS 
+
+```{r summarySPECKSmeanTT}
+(power_summary_SPECKS <- df_mean_TT %>% 
+  filter(metric == 'specks') %>%
+  summarize_stat_power_specks())
+```
+
+### PO50  
+
+```{r summaryPO50meanTT}
+(power_summary_PO50 <- df_mean_TT %>% 
+  filter(metric == 'po50') %>%
+  summarize_stat_power_po50())
+```
+
+### pMSE  
+
+```{r summarypMSEmeanSynthMeth}
+(power_summary_pMSE <- df_mean_SynthMeth %>% 
+  filter(metric == 'pMSE') %>%
+  summarize_stat_power_pMSE())
+```
+
+## Line Plot of Empirical Power Evolution
+
+```{r evolutionMean}
+# Add metric variable
+power_summary_pMSE <- power_summary_pMSE %>% 
+  mutate(metric = 'pMSE')
+power_summary_SPECKS <- power_summary_SPECKS %>% 
+  mutate(metric = 'SPECKS',
+         N = N/2)
+power_summary_PO50 <- power_summary_PO50 %>% 
+  mutate(metric = 'PO50',
+         N = N/2)
+
+# Combine all datasets to apply the function for evolution
+power_summary <- bind_rows(power_summary_pMSE, power_summary_SPECKS, power_summary_PO50)
+
+plot_power_evolution(power_summary = power_summary, 
+                     param_title = "Mean shift (delta)",
+                     xvar = "delta")
+
+```
+
+
+# Scenario 2: Different variance (moment 2)  
+
+
+```{r dataVarTT}
+load(file.path("../03 Workspace/StatPowerVariance-SPECKSpo50.RData"))
+
+# Prepare data for SPECKS and PO50
+df_var_TT <- results %>% 
+  map_df(as_tibble) %>% 
+  pivot_longer(cols = c("specks", "po50"),
+               names_to  = "metric",
+               values_to = "value",
+               names_transform = list(metric = as.factor)) %>%
+  mutate(sigma = sigma - 1)
+
+load(file.path("../03 Workspace/StatPowerVariance-pMSE.RData"))
+
+# Prepare data for pMSE
+df_var_SynthMeth <- results %>% 
+  map_df(as_tibble) %>% 
+  pivot_longer(cols = c("pMSE"),
+               names_to  = "metric",
+               values_to = "value",
+               names_transform = list(metric = as.factor)) %>%
+  mutate(sigma = sigma - 1)
+
+```
+
+## Summarize Statistical Power Rates Across All Scenario
+
+### SPECKS 
+
+```{r summarySPECKSvarTT}
+(power_summary_SPECKS <- df_var_TT %>% 
+  filter(metric == 'specks') %>%
+  summarize_stat_power_specks(xvar = "sigma"))
+```
+
+### PO50  
+
+```{r summaryPO50varTT}
+(power_summary_PO50 <- df_var_TT %>% 
+  filter(metric == 'po50') %>%
+  summarize_stat_power_po50(xvar = "sigma"))
+```
+
+### pMSE  
+
+```{r summarypMSEvarSynthMeth}
+(power_summary_pMSE <- df_var_SynthMeth %>% 
+  filter(metric == 'pMSE') %>%
+  summarize_stat_power_pMSE(xvar = "sigma"))
+```
+
+## Line Plot of Empirical Power Evolution
+
+```{r evolutionVar}
+# Add metric variable
+power_summary_pMSE <- power_summary_pMSE %>% 
+  mutate(metric = 'pMSE')
+power_summary_SPECKS <- power_summary_SPECKS %>% 
+  mutate(metric = 'SPECKS',
+         N = N/2)
+power_summary_PO50 <- power_summary_PO50 %>% 
+  mutate(metric = 'PO50',
+         N = N/2)
+
+# Combine all datasets to apply the function for evolution
+power_summary <- bind_rows(power_summary_pMSE, power_summary_SPECKS, power_summary_PO50)
+
+plot_power_evolution(power_summary = power_summary, 
+                     param_title = "Increasing Variance (sigma)",
+                     xvar = "sigma")
+
+```
+
+# Scenario 3: Different distribution (moment 3)  
+
+```{r dataDistrTT}
+load(file.path("../03 Workspace/StatPowerDistribution-SPECKSpo50.RData"))
+
+# Prepare data for SPECKS and PO50
+df_distr_TT <- results %>% 
+  map_df(as_tibble) %>% 
+  pivot_longer(cols = c("specks", "po50"),
+               names_to  = "metric",
+               values_to = "value",
+               names_transform = list(metric = as.factor))
+
+load(file.path("../03 Workspace/StatPowerDistribution-pMSE.RData"))
+
+# Prepare data for pMSE
+df_distr_SynthMeth <- results %>% 
+  map_df(as_tibble) %>% 
+  pivot_longer(cols = c("pMSE"),
+               names_to  = "metric",
+               values_to = "value",
+               names_transform = list(metric = as.factor))
+
+```
+
+## Summarize Statistical Power Rates Across All Scenario
+
+### SPECKS 
+
+```{r summarySPECKSDistrTT}
+(power_summary_SPECKS <- df_distr_TT %>% 
+  filter(metric == 'specks') %>%
+  summarize_stat_power_specks(xvar = "xi"))
+```
+
+### PO50  
+
+```{r summaryPO50DistrTT}
+(power_summary_PO50 <- df_distr_TT %>% 
+  filter(metric == 'po50') %>%
+  summarize_stat_power_po50(xvar = "xi"))
+```
+
+### pMSE  
+
+```{r summarypMSEDistrSynthMeth}
+(power_summary_pMSE <- df_distr_SynthMeth %>% 
+  filter(metric == 'pMSE') %>%
+  summarize_stat_power_pMSE(xvar = "xi"))
+```
+
+## Line Plot of Empirical Power Evolution
+
+```{r evolutionDistr}
+# Add metric variable
+power_summary_pMSE <- power_summary_pMSE %>% 
+  mutate(metric = 'pMSE')
+power_summary_SPECKS <- power_summary_SPECKS %>% 
+  mutate(metric = 'SPECKS',
+         N = N/2)
+power_summary_PO50 <- power_summary_PO50 %>% 
+  mutate(metric = 'PO50',
+         N = N/2)
+
+# Combine all datasets to apply the function for evolution
+power_summary <- bind_rows(power_summary_pMSE, power_summary_SPECKS, power_summary_PO50)
+
+plot_power_evolution(power_summary = power_summary, 
+                     param_title = "Adding Asymmetry (xi)",
+                     xvar = "xi")
+
+```
+
+# Scenario 4: Different correlation 
+
+```{r dataCorrTT}
+load(file.path("../03 Workspace/StatPowerCorrelation-SPECKSpo50.RData"))
+
+# Prepare data for SPECKS and PO50
+df_corr_TT <- results %>% 
+  map_df(as_tibble) %>% 
+  pivot_longer(cols = c("specks", "po50"),
+               names_to  = "metric",
+               values_to = "value",
+               names_transform = list(metric = as.factor))
+
+load(file.path("../03 Workspace/StatPowerCorrelation-pMSE.RData"))
+
+# Prepare data for pMSE
+df_corr_SynthMeth <- results %>% 
+  map_df(as_tibble) %>% 
+  pivot_longer(cols = c("pMSE"),
+               names_to  = "metric",
+               values_to = "value",
+               names_transform = list(metric = as.factor))
+
+```
+
+## Summarize Statistical Power Rates Across All Scenario
+
+### SPECKS 
+
+```{r summarySPECKSCorrTT}
+(power_summary_SPECKS <- df_corr_TT %>% 
+  filter(metric == 'specks') %>%
+  summarize_stat_power_specks(xvar = "rho"))
+```
+
+### PO50  
+
+```{r summaryPO50CorrTT}
+(power_summary_PO50 <- df_corr_TT %>% 
+  filter(metric == 'po50') %>%
+  summarize_stat_power_po50(xvar = "rho"))
+```
+
+### pMSE  
+
+```{r summarypMSECorrSynthMeth}
+(power_summary_pMSE <- df_corr_SynthMeth %>% 
+  filter(metric == 'pMSE') %>%
+  summarize_stat_power_pMSE(xvar = "rho"))
+```
+
+## Line Plot of Empirical Power Evolution
+
+```{r evolutionCorr}
+# Add metric variable
+power_summary_pMSE <- power_summary_pMSE %>% 
+  mutate(metric = 'pMSE')
+power_summary_SPECKS <- power_summary_SPECKS %>% 
+  mutate(metric = 'SPECKS',
+         N = N/2)
+power_summary_PO50 <- power_summary_PO50 %>% 
+  mutate(metric = 'PO50',
+         N = N/2)
+
+# Combine all datasets to apply the function for evolution
+power_summary <- bind_rows(power_summary_pMSE, power_summary_SPECKS, power_summary_PO50)
+
+plot_power_evolution(power_summary = power_summary, 
+                     param_title = "Increasing Correlated Variables (rho)",
+                     xvar = "rho")
+
+```

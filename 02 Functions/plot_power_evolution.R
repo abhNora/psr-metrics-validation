@@ -1,0 +1,20 @@
+plot_power_evolution <- function(power_summary, param_title, xvar = "delta") {
+  
+  power_summary <- power_summary %>% mutate(!!xvar := as.numeric(.data[[xvar]]))
+  
+  ggplot(power_summary, aes_string(x = xvar, y = "phat", color = "metric", group = "metric")) +
+    geom_line(size = 1.2) +
+    geom_point(size = 2) +
+    facet_grid(N ~ p, labeller = label_both) +
+    labs(
+      x = param_title,
+      y = "Power (%)",
+      color = "Metric",
+      title = paste("Empirical Power Evolution by", param_title)
+    ) +
+    theme_minimal() +
+    theme(
+      strip.text = element_text(face = "bold"),
+      axis.text.x = element_text(angle = 45, hjust = 1)
+    )
+}
