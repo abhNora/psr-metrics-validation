@@ -30,6 +30,7 @@ require(tidyr)
 require(dplyr)
 require(purrr)
 require(kableExtra) 
+require(latex2exp) 
 ```
 
 ```{r functions}
@@ -52,7 +53,9 @@ df_mean_TT <- results %>%
                names_to  = "metric",
                values_to = "value",
                names_transform = list(metric = as.factor)) %>%
-  mutate(delta = delta - 10)
+  mutate(delta = delta - 10) %>%
+  filter((N/2) %in% c(250, 500, 1000),
+         p %in% c(2, 5, 10, 50, 100))
 
 load(file.path("../03 Workspace/StatPowerMean-pMSE.RData"))
 
@@ -63,7 +66,11 @@ df_mean_SynthMeth <- results %>%
                names_to  = "metric",
                values_to = "value",
                names_transform = list(metric = as.factor)) %>%
-  mutate(delta = delta - 10)
+  mutate(delta = delta - 10) %>%
+  filter(N %in% c(250, 500, 1000),
+         p %in% c(2, 5, 10, 50, 100),
+         delta > 0.15,
+         delta < 0.6)
 
 ```
 
@@ -110,7 +117,7 @@ power_summary_PO50 <- power_summary_PO50 %>%
 power_summary <- bind_rows(power_summary_pMSE, power_summary_SPECKS, power_summary_PO50)
 
 plot_power_evolution(power_summary = power_summary, 
-                     param_title = "Mean shift (delta)",
+                     param_title = "Mean shift ($\\Delta$)",
                      xvar = "delta")
 
 ```
@@ -129,7 +136,9 @@ df_var_TT <- results %>%
                names_to  = "metric",
                values_to = "value",
                names_transform = list(metric = as.factor)) %>%
-  mutate(sigma = sigma - 1)
+  mutate(sigma = sigma - 1) %>%
+  filter((N/2) %in% c(250, 500, 1000),
+         p %in% c(2, 5, 10, 50, 100))
 
 load(file.path("../03 Workspace/StatPowerVariance-pMSE.RData"))
 
@@ -140,7 +149,9 @@ df_var_SynthMeth <- results %>%
                names_to  = "metric",
                values_to = "value",
                names_transform = list(metric = as.factor)) %>%
-  mutate(sigma = sigma - 1)
+  mutate(sigma = sigma - 1) %>%
+  filter(N %in% c(250, 500, 1000),
+         p %in% c(2, 5, 10, 50, 100))
 
 ```
 
@@ -187,7 +198,7 @@ power_summary_PO50 <- power_summary_PO50 %>%
 power_summary <- bind_rows(power_summary_pMSE, power_summary_SPECKS, power_summary_PO50)
 
 plot_power_evolution(power_summary = power_summary, 
-                     param_title = "Increasing Variance (sigma)",
+                     param_title = "Increasing Variance ($\\sigma$)",
                      xvar = "sigma")
 
 ```
@@ -203,7 +214,9 @@ df_distr_TT <- results %>%
   pivot_longer(cols = c("specks", "po50"),
                names_to  = "metric",
                values_to = "value",
-               names_transform = list(metric = as.factor))
+               names_transform = list(metric = as.factor)) %>%
+  filter((N/2) %in% c(250, 500, 1000),
+         p %in% c(2, 5, 10, 50, 100))
 
 load(file.path("../03 Workspace/StatPowerDistribution-pMSE.RData"))
 
@@ -213,7 +226,9 @@ df_distr_SynthMeth <- results %>%
   pivot_longer(cols = c("pMSE"),
                names_to  = "metric",
                values_to = "value",
-               names_transform = list(metric = as.factor))
+               names_transform = list(metric = as.factor)) %>%
+  filter(N %in% c(250, 500, 1000),
+         p %in% c(2, 5, 10, 50, 100))
 
 ```
 
@@ -260,7 +275,7 @@ power_summary_PO50 <- power_summary_PO50 %>%
 power_summary <- bind_rows(power_summary_pMSE, power_summary_SPECKS, power_summary_PO50)
 
 plot_power_evolution(power_summary = power_summary, 
-                     param_title = "Adding Asymmetry (xi)",
+                     param_title = "Adding Asymmetry ($\\xi$)",
                      xvar = "xi")
 
 ```
@@ -276,7 +291,9 @@ df_corr_TT <- results %>%
   pivot_longer(cols = c("specks", "po50"),
                names_to  = "metric",
                values_to = "value",
-               names_transform = list(metric = as.factor))
+               names_transform = list(metric = as.factor)) %>%
+  filter((N/2) %in% c(250, 500, 1000),
+         p %in% c(2, 5, 10, 50, 100))
 
 load(file.path("../03 Workspace/StatPowerCorrelation-pMSE.RData"))
 
@@ -286,7 +303,9 @@ df_corr_SynthMeth <- results %>%
   pivot_longer(cols = c("pMSE"),
                names_to  = "metric",
                values_to = "value",
-               names_transform = list(metric = as.factor))
+               names_transform = list(metric = as.factor)) %>%
+  filter(N %in% c(250, 500, 1000),
+         p %in% c(2, 5, 10, 50, 100))
 
 ```
 
@@ -333,7 +352,7 @@ power_summary_PO50 <- power_summary_PO50 %>%
 power_summary <- bind_rows(power_summary_pMSE, power_summary_SPECKS, power_summary_PO50)
 
 plot_power_evolution(power_summary = power_summary, 
-                     param_title = "Increasing Correlated Variables (rho)",
+                     param_title = "Increasing Correlated Variables ($\\rho$)",
                      xvar = "rho")
 
 ```

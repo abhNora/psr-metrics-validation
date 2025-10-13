@@ -30,6 +30,7 @@ require(tidyr)
 require(dplyr)
 require(purrr)
 require(kableExtra)
+require(latex2exp)
 ```
 
 ```{r functions}
@@ -55,7 +56,9 @@ df_synmeth <- results %>%
   pivot_longer(cols = c("pMSE", "specks", "po50"),
                names_to  = "metric",
                values_to = "value",
-               names_transform = list(metric = as.factor))
+               names_transform = list(metric = as.factor)) %>%
+  filter(N %in% c(250, 500, 1000),
+         p %in% c(2, 5, 10, 50, 100))
 ```
 
 ## Calculate main descriptive statistics in order to have a summary table.
@@ -126,7 +129,9 @@ plot_empirical_theoretical(po50_emp, po50_null, "PO50")
 ### Summary  
 
 ```{r summaryTypeIerrorSynthMeth}
-(type1_summary <- summarize_type1_error(results))
+(type1_summary <- summarize_type1_error(results) %>%
+   filter(N %in% c(250, 500, 1000),
+          p %in% c(2, 5, 10, 50, 100)))
 ```
 
 ### Heatmap  
@@ -146,21 +151,23 @@ df_TT <- results %>%
   pivot_longer(cols = c("pMSE", "specks", "po50"),
                names_to  = "metric",
                values_to = "value",
-               names_transform = list(metric = as.factor))
+               names_transform = list(metric = as.factor)) %>%
+  filter((N/2) %in% c(250, 500, 1000),
+         p %in% c(2, 5, 10, 50, 100))
 ```
 
 ## Calculate main descriptive statistics in order to have a summary table.
 
 ```{r descriptiveStatTT}
 df_TT %>% 
-  select(N, p, metric,value) %>% 
+  select(N, p, metric,value) %>% mutate(N = N/2) %>%
   summary_stats() 
 ```
 
 ## Descriptive boxplot for each scenario and metric
 
 ```{r descriptivePlotTT}
-df_TT %>% 
+df_TT %>% mutate(N = N/2) %>%
   plot_metric_boxplot()
 ```
 
@@ -217,7 +224,9 @@ plot_empirical_theoretical(po50_emp, po50_null, "PO50")
 ### Summary  
 
 ```{r summaryTypeIerrorTT}
-(type1_summary <- summarize_type1_error(results))
+(type1_summary <- summarize_type1_error(results) %>%
+  filter((N/2) %in% c(250, 500, 1000),
+         p %in% c(2, 5, 10, 50, 100)))
 ```
 
 ### Heatmap  

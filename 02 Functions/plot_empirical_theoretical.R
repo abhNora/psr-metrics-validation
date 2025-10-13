@@ -19,25 +19,58 @@ plot_empirical_theoretical <- function(df_emp, df2_theo, metricName){
     ggplot() +
       geom_density(
         data = .x, # .x is the current empirical data frame
-        aes(x = value, y = after_stat(density)),
-        fill = "skyblue",
-        color = "royalblue3",
+        aes(x = value, 
+            y = after_stat(density),
+            fill = "Empirical",
+            color = "Empirical",
+            linetype = "Empirical"),
         alpha    = 0.5,
         adjust   = 1
       ) +
       geom_line(
         data = .y, # .y is the current theoretical data frame
-        aes(x = x, y = density),
-        color = "chocolate1",
-        linewidth = 1
+        aes(x = x, 
+            y = density,
+            fill = "Theoretical",
+            color = "Theoretical",
+            linetype = "Theoretical"),
+        linewidth = 0.9
       ) +
+      
+      # --- Manual Scales for Legend Control ---
+      scale_color_manual(
+        name = NULL,
+        values = c("Empirical" = "royalblue3", "Theoretical" = "chocolate1")
+      ) + 
+      scale_fill_manual(
+        name = NULL,
+        values = c("Empirical" = "skyblue", "Theoretical" = "chocolate1")
+      ) + 
+      scale_linetype_manual(
+        name = NULL, 
+        values = c("Empirical" = "dashed", "Theoretical" = "solid")
+      ) +
+
+      # --- Labels and Title ---
       labs(
         title = paste0("Empirical vs. Theoretical Density for ", metricName), 
-        subtitle = paste0("N = ", .x$N[1], ", p = ", current_p),
+        subtitle = latex2exp::TeX(
+          sprintf("N = %s, p = %s, $n_{OD}$ = %s, $n_{SD}$ = %s",
+                  .x$N[1],
+                  current_p,
+                  .x$n1_metrics[1],
+                  .x$n2_metrics[1])
+        ),
         x = metricName,
         y = "Density"
       ) +
-      theme_minimal()
+      
+      # --- Theme and Legend Positioning ---
+      theme_minimal() +
+      theme(
+        legend.position = "bottom",
+        legend.direction = "horizontal"
+      )
   })
   
   return(plot_list)

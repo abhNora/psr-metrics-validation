@@ -7,10 +7,10 @@ plot_power_evolution <- function(power_summary, param_title, xvar = "delta") {
     geom_point(size = 2) +
     facet_grid(N ~ p, labeller = label_both) +
     labs(
-      x = param_title,
+      x = latex2exp::TeX(param_title),
       y = "Power (%)",
       color = "Metric",
-      title = paste("Empirical Power Evolution by", param_title)
+      title = latex2exp::TeX(paste("Empirical Power Evolution by", param_title))
     ) +
     theme_minimal() +
     theme(
