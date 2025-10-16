@@ -31,6 +31,7 @@ require(dplyr)
 require(purrr)
 require(kableExtra)
 require(latex2exp)
+require(ggpubr)
 ```
 
 ```{r functions}
@@ -124,6 +125,58 @@ po50_emp <- df_synmeth %>% filter(metric == 'po50')
 plot_empirical_theoretical(po50_emp, po50_null, "PO50")
 ```
 
+```{r FigurePaperSynthEmpTheo, fig.height=3.5, fig.width=7}
+# --- Plot A: pMSE ---
+plot_a <- plot_empirical_theoretical(
+    pMSE_emp %>% filter(N == 500, p == 50), 
+    pMSE_null %>% filter(N == 500, p == 50), 
+    "pMSE"
+  )[[1]] +
+  theme(
+    legend.position = "none",
+    plot.title = element_blank(),
+    plot.subtitle = element_blank()
+  )
+
+# --- Plot B: SPECKS ---
+plot_b <- plot_empirical_theoretical(
+    specks_emp %>% filter(N == 500, p == 50), 
+    specks_null %>% filter(N == 500, p == 50), 
+    "SPECKS"
+  )[[1]] +
+  theme(
+    legend.position = "none",
+    plot.title = element_blank(),
+    plot.subtitle = element_blank()
+  )
+
+# --- Plot C: PO50 ---
+plot_c <- plot_empirical_theoretical(
+    po50_emp %>% filter(N == 500, p == 50), 
+    po50_null %>% filter(N == 500, p == 50), 
+    "PO50"
+  )[[1]] +
+  theme(
+    legend.position = "none",
+    plot.title = element_blank(),
+    plot.subtitle = element_blank()
+  )
+
+Fig_EmpTheo_Synth <- ggpubr::ggarrange(
+  plot_a, plot_b, plot_c,
+  nrow = 1,
+  common.legend = TRUE,
+  legend = "bottom",
+  labels = c("A)", "B)", "C)")
+)
+annotate_figure(Fig_EmpTheo_Synth,
+  top = text_grob("Empirical vs. Theoretical Densities", face = "bold", size = 16)
+)
+
+ggsave(file.path("../06 Figures/Fig_EmpTheo_synth.pdf"), height = 3.5, width = 7)
+```
+
+
 ## Type I Error Rates  
 
 ### Summary  
@@ -136,8 +189,10 @@ plot_empirical_theoretical(po50_emp, po50_null, "PO50")
 
 ### Heatmap  
 
-```{r heatmapSynthMeth}
+```{r heatmapSynthMeth, fig.height=4, fig.width=6}
 plot_type1_heatmap(type1_summary, sample_sizes, num_variables)
+
+ggsave(file.path("../06 Figures/Fig_Heatmap_synth.pdf"), height = 4, width = 6)
 ```
 
 # Train/test  
@@ -219,6 +274,58 @@ po50_emp <- df_TT %>% filter(metric == 'po50')
 plot_empirical_theoretical(po50_emp, po50_null, "PO50")
 ```
 
+
+```{r FigurePaperTTEmpTheo, fig.height=3.5, fig.width=7}
+# --- Plot A: pMSE ---
+plot_a <- plot_empirical_theoretical(
+    pMSE_emp %>% filter(N == 1000, p == 50), 
+    pMSE_null %>% filter(N == 1000, p == 50), 
+    "pMSE"
+  )[[1]] +
+  theme(
+    legend.position = "none",
+    plot.title = element_blank(),
+    plot.subtitle = element_blank()
+  )
+
+# --- Plot B: SPECKS ---
+plot_b <- plot_empirical_theoretical(
+    specks_emp %>% filter(N == 1000, p == 50), 
+    specks_null %>% filter(N == 1000, p == 50), 
+    "SPECKS"
+  )[[1]] +
+  theme(
+    legend.position = "none",
+    plot.title = element_blank(),
+    plot.subtitle = element_blank()
+  )
+
+# --- Plot C: PO50 ---
+plot_c <- plot_empirical_theoretical(
+    po50_emp %>% filter(N == 1000, p == 50), 
+    po50_null %>% filter(N == 1000, p == 50), 
+    "PO50"
+  )[[1]] +
+  theme(
+    legend.position = "none",
+    plot.title = element_blank(),
+    plot.subtitle = element_blank()
+  )
+
+Fig_EmpTheo_TT <- ggpubr::ggarrange(
+  plot_a, plot_b, plot_c,
+  nrow = 1,
+  common.legend = TRUE,
+  legend = "bottom",
+  labels = c("A)", "B)", "C)")
+)
+annotate_figure(Fig_EmpTheo_TT,
+  top = text_grob("Empirical vs. Theoretical Densities", face = "bold", size = 16)
+)
+
+ggsave(file.path("../06 Figures/Fig_EmpTheo_TT.pdf"), height = 3.5, width = 7)
+```
+
 ## Type I Error Rates  
 
 ### Summary  
@@ -231,8 +338,10 @@ plot_empirical_theoretical(po50_emp, po50_null, "PO50")
 
 ### Heatmap  
 
-```{r heatmapTT}
+```{r heatmapTT, fig.height=4, fig.width=6}
 plot_type1_heatmap(type1_summary, sample_sizes, num_variables)
+
+ggsave(file.path("../06 Figures/Fig_Heatmap_TT.pdf"), height = 4, width = 6)
 ```
 
 

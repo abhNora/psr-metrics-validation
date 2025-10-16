@@ -102,7 +102,7 @@ df_mean_SynthMeth <- results %>%
 
 ## Line Plot of Empirical Power Evolution
 
-```{r evolutionMean}
+```{r evolutionMean, fig.height=4, fig.width=6}
 # Add metric variable
 power_summary_pMSE <- power_summary_pMSE %>% 
   mutate(metric = 'pMSE')
@@ -120,6 +120,7 @@ plot_power_evolution(power_summary = power_summary,
                      param_title = "Mean shift ($\\Delta$)",
                      xvar = "delta")
 
+ggsave(file.path("../06 Figures/Fig_Evol_mean.pdf"), height = 4, width = 6)
 ```
 
 
@@ -183,7 +184,7 @@ df_var_SynthMeth <- results %>%
 
 ## Line Plot of Empirical Power Evolution
 
-```{r evolutionVar}
+```{r evolutionVar, fig.height=4, fig.width=6}
 # Add metric variable
 power_summary_pMSE <- power_summary_pMSE %>% 
   mutate(metric = 'pMSE')
@@ -201,6 +202,7 @@ plot_power_evolution(power_summary = power_summary,
                      param_title = "Increasing Variance ($\\sigma$)",
                      xvar = "sigma")
 
+ggsave(file.path("../06 Figures/Fig_Evol_Var.pdf"), height = 4, width = 6)
 ```
 
 # Scenario 3: Different distribution (moment 3)  
@@ -337,7 +339,7 @@ df_corr_SynthMeth <- results %>%
 
 ## Line Plot of Empirical Power Evolution
 
-```{r evolutionCorr}
+```{r evolutionCorr, fig.height=4, fig.width=6}
 # Add metric variable
 power_summary_pMSE <- power_summary_pMSE %>% 
   mutate(metric = 'pMSE')
@@ -355,4 +357,5 @@ plot_power_evolution(power_summary = power_summary,
                      param_title = "Increasing Correlated Variables ($\\rho$)",
                      xvar = "rho")
 
+ggsave(file.path("../06 Figures/Fig_Evol_corr.pdf"), height = 4, width = 6)
 ```

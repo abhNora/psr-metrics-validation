@@ -32,7 +32,7 @@ plot_type1_heatmap <- function(type1_summary,
     ) +
     theme_minimal() +
     theme(
-      legend.position = "bottom",
+      legend.position = "right",
       strip.text      = element_text(face = "bold"),
       axis.text.x     = element_text(angle = 45, hjust = 1)
     )
