@@ -2,19 +2,24 @@ plot_power_evolution <- function(power_summary, param_title, xvar = "delta") {
   
   power_summary <- power_summary %>% mutate(!!xvar := as.numeric(.data[[xvar]]))
   
-  ggplot(power_summary, aes_string(x = xvar, y = "phat", color = "metric", group = "metric")) +
-    geom_line(size = 1.2) +
+  ggplot(power_summary, aes_string(x = xvar, y = "phat", color = "metric",
+                                   shape = "metric", group = "metric")) +
+    geom_line(linewidth = 1.2) +
     geom_point(size = 2) +
     facet_grid(N ~ p, labeller = label_both) +
     labs(
       x = latex2exp::TeX(param_title),
       y = "Power (%)",
       color = "Metric",
-      title = latex2exp::TeX(paste("Empirical Power Evolution by", param_title))
+      shape = "Metric",
+      title = latex2exp::TeX(paste("Empirical Power by", param_title))
     ) +
     theme_minimal() +
     theme(
       strip.text = element_text(face = "bold"),
-      axis.text.x = element_text(angle = 45, hjust = 1)
+      axis.text.x = element_text(angle = 45, hjust = 1),
+      legend.position = "bottom",
+      legend.box = "horizontal",
+      legend.title = element_blank() 
     )
 }

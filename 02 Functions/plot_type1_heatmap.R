@@ -26,13 +26,13 @@ plot_type1_heatmap <- function(type1_summary,
     ) +
     facet_grid(metric ~ ., scales = "free_y") +
     labs(
-      x     = "Number of predictors (p)",
+      x     = "Number of variables (q)",
       y     = "Sample size (N)",
       title = "Empirical Type I Error Rates by Scenario"
     ) +
     theme_minimal() +
     theme(
-      legend.position = "right",
+      legend.position = "bottom",
       strip.text      = element_text(face = "bold"),
       axis.text.x     = element_text(angle = 45, hjust = 1)
     )

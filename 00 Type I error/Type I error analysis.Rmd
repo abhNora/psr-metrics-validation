@@ -189,10 +189,10 @@ ggsave(file.path("../06 Figures/Fig_EmpTheo_synth.pdf"), height = 3.5, width = 7
 
 ### Heatmap  
 
-```{r heatmapSynthMeth, fig.height=4, fig.width=6}
+```{r heatmapSynthMeth, fig.height=4.5, fig.width=4.5}
 plot_type1_heatmap(type1_summary, sample_sizes, num_variables)
 
-ggsave(file.path("../06 Figures/Fig_Heatmap_synth.pdf"), height = 4, width = 6)
+ggsave(file.path("../06 Figures/Fig_Heatmap_synth.pdf"), height = 4.5, width = 4.5)
 ```
 
 # Train/test  
@@ -338,10 +338,10 @@ ggsave(file.path("../06 Figures/Fig_EmpTheo_TT.pdf"), height = 3.5, width = 7)
 
 ### Heatmap  
 
-```{r heatmapTT, fig.height=4, fig.width=6}
+```{r heatmapTT, fig.height=4.5, fig.width=4.5}
 plot_type1_heatmap(type1_summary, sample_sizes, num_variables)
 
-ggsave(file.path("../06 Figures/Fig_Heatmap_TT.pdf"), height = 4, width = 6)
+ggsave(file.path("../06 Figures/Fig_Heatmap_TT.pdf"), height = 4.5, width = 4.5)
 ```
 
 

@@ -55,7 +55,8 @@ df_mean_TT <- results %>%
                names_transform = list(metric = as.factor)) %>%
   mutate(delta = delta - 10) %>%
   filter((N/2) %in% c(250, 500, 1000),
-         p %in% c(2, 5, 10, 50, 100))
+         p %in% c(2, 5, 10, 50, 100),
+         delta < 0.5)
 
 load(file.path("../03 Workspace/StatPowerMean-pMSE.RData"))
 
@@ -69,8 +70,7 @@ df_mean_SynthMeth <- results %>%
   mutate(delta = delta - 10) %>%
   filter(N %in% c(250, 500, 1000),
          p %in% c(2, 5, 10, 50, 100),
-         delta > 0.15,
-         delta < 0.6)
+         delta < 0.5)
 
 ```
 
@@ -199,7 +199,7 @@ power_summary_PO50 <- power_summary_PO50 %>%
 power_summary <- bind_rows(power_summary_pMSE, power_summary_SPECKS, power_summary_PO50)
 
 plot_power_evolution(power_summary = power_summary, 
-                     param_title = "Increasing Variance ($\\sigma$)",
+                     param_title = "Increasing variability ($\\sigma$)",
                      xvar = "sigma")
 
 ggsave(file.path("../06 Figures/Fig_Evol_Var.pdf"), height = 4, width = 6)

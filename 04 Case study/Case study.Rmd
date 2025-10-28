@@ -1,0 +1,119 @@
+---
+title: "Case study "
+author: "Nora Amama Ben Hassun, Jordi Cortés Martínez, Daniel Fernández, Cecilio Angulo"
+output: 
+  html_document:
+    toc: yes
+    toc_depth: 3
+    toc_float: true
+    number_sections: no
+    code_folding: hide 
+    theme: "spacelab"
+    df_print: "paged"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE,
+                      warning = FALSE,
+                      message = FALSE,
+                      fig.align = "center",
+                      out.width = "100%")
+SEED <- 123
+RNGkind("L'Ecuyer-CMRG")   # optional but good default
+set.seed(SEED)
+```
+
+```{r libraries, warning=FALSE, message=FALSE, include=FALSE}
+require(caret)
+require(synthpop)
+require(tidyverse)
+```
+
+```{r functions}
+# Source functions for analysis
+source(file.path("../04 Case study/Functions/pMSE.R"))
+source(file.path("../04 Case study/Functions/SPECKS.R"))
+source(file.path("../04 Case study/Functions/PO50.R"))
+```
+
+# Import OD
+
+```{r loadOD}
+SD2011 <- SD2011 %>% select(where(is.numeric))
+cor(SD2011, use = "pair")
+```
+
+Select only three variables and sample size = 2000 for this scenario. Let's see if they are correlated:
+
+```{r ODselect}
+ods <- SD2011 %>% 
+  select(weight, bmi, height) %>% 
+  na.omit() %>% 
+  slice_sample(n = 2000)
+cor(ods, use = "pair")
+```
+
+# Generate SD 
+
+Using `random forest` method, we generate SD.  
+
+```{r SDG}
+syn_log_model <- syn(data = ods, method = "rf", visit.sequence = c(2, 1, 3), seed = 7)
+cor(syn_log_model$syn, use = "pair")
+```
+
+And plot to see univariate and bivariate distributions:  
+
+```{r plotCorr}
+library(GGally)
+tmp_od <- ods  |> select(all_of(c("weight", "bmi", "height"))) |> mutate(.set = "OD")
+tmp_sd <- syn_log_model$syn   |> select(all_of(c("weight", "bmi", "height"))) |> mutate(.set = "SD")
+ggpairs(bind_rows(tmp_od, tmp_sd), columns = c("weight", "bmi", "height"), mapping = aes(color = .set, alpha = 0.2))
+```
+
+# Validation process  
+
+We start with `compare` function from `synthpop` package to compare OD and SD visually:  
+
+```{r ValCompare}
+compare(syn_log_model$syn , ods, utility.stats = "all")
+```
+
+We proceed by computing the main statistics implemented in `synthpop` package using logistic regression.  
+
+```{r ValStat}
+utilityGenLogit<- utility.gen(syn_log_model$syn , ods, method = "logit", 
+                               maxorder = 0, max.params = 1000, 
+                               print.flag = FALSE, digits = 7,
+                               resamp.method = NULL)
+```
+
+Using current implementation, pMSE, SPECKS and PO50 derive in:  
+
+```{r printStat}
+cat("Synthpop pMSE:", utilityGenLogit$pMSE, "\n")
+cat("Synthpop SPECKS:", utilityGenLogit$SPECKS, "\n")
+cat("Synthpop PO50:", utilityGenLogit$PO50, "\n")
+```
+
+Computing the pMSE using the same currnt implementation but also giving the threshold under the $H_0$ and the decision of accepting or not $H_0$.  
+
+```{r pMSE}
+pMSE(ods, syn_log_model$syn )
+```
+We can see the same statistic as computed with synthpop package and it accepts $H_0$. 
+
+Computing the SPECKS using split-sample approach results in:  
+
+```{r SPECKS}
+SPECKS(ods, syn_log_model$syn )
+```
+We can see that the statistic is different as the computed with synthpop package and it does not accept $H_0$. 
+
+Computing the PO50 using split-sample approach results in:  
+
+```{r PO50}
+PO50(ods, syn_log_model$syn )
+```
+We can see that the statistic is different as the computed with synthpop package and it acceptS $H_0$. 
+
