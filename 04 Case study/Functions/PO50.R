@@ -1,9 +1,9 @@
 PO50 <- function(OD, SD, split = 0.5, alpha = 0.05){
   # Combine OD SD and add df$label where 0=OD, 1=SD
+  q <- ncol(OD)
   OD$label <- 0
   SD$label <- 1
   df <- rbind(OD, SD)
-  q <- ncol(OD)
   
   # Split train/test (50/50)
   idx <- caret::createDataPartition(y = seq_len(nrow(df)), p = split, list = FALSE)

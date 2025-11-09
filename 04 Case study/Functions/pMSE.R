@@ -1,9 +1,9 @@
 pMSE <- function(OD, SD, alpha = 0.05){
   # Combine OD SD and add df$label where 0=OD, 1=SD
+  q <- ncol(OD)
   OD$label <- 0
   SD$label <- 1
   df <- rbind(OD, SD)
-  q <- ncol(OD)
   
   # Fit logistic on full data, predict on same data
   logit_model      <- glm(as.factor(label) ~ ., data = df, family = binomial)

@@ -6,7 +6,8 @@ plot_power_evolution <- function(power_summary, param_title, xvar = "delta") {
                                    shape = "metric", group = "metric")) +
     geom_line(linewidth = 1.2) +
     geom_point(size = 2) +
-    facet_grid(N ~ p, labeller = label_both) +
+    facet_grid(N ~ p, 
+               labeller = labeller(.rows = label_both, p = function(x) paste0("q: ", x))) +
     labs(
       x = latex2exp::TeX(param_title),
       y = "Power (%)",

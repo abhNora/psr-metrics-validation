@@ -18,7 +18,7 @@ knitr::opts_chunk$set(echo = TRUE,
                       message = FALSE,
                       fig.align = "center",
                       out.width = "100%")
-SEED <- 123
+SEED <- 7
 RNGkind("L'Ecuyer-CMRG")   # optional but good default
 set.seed(SEED)
 ```
@@ -27,6 +27,8 @@ set.seed(SEED)
 require(caret)
 require(synthpop)
 require(tidyverse)
+require(GGally)
+require(reticulate)
 ```
 
 ```{r functions}
@@ -38,82 +40,121 @@ source(file.path("../04 Case study/Functions/PO50.R"))
 
 # Import OD
 
-```{r loadOD}
-SD2011 <- SD2011 %>% select(where(is.numeric))
-cor(SD2011, use = "pair")
-```
-
-Select only three variables and sample size = 2000 for this scenario. Let's see if they are correlated:
-
-```{r ODselect}
-ods <- SD2011 %>% 
-  select(weight, bmi, height) %>% 
-  na.omit() %>% 
-  slice_sample(n = 2000)
+```{r}
+library(readr)
+bodyPerformance <- read_csv("../04 Case study/bodyPerformance.csv")
+ods <- bodyPerformance %>% 
+  select(where(is.numeric)) %>%
+  na.omit() %>%
+  slice_sample(n = 4000) #%>%
+  #select(-(last_col(offset = 1):last_col()))
 cor(ods, use = "pair")
 ```
 
+
 # Generate SD 
 
-Using `random forest` method, we generate SD.  
-
-```{r SDG}
-syn_log_model <- syn(data = ods, method = "rf", visit.sequence = c(2, 1, 3), seed = 7)
-cor(syn_log_model$syn, use = "pair")
+```{r}
+method_vec <- rep("cart", ncol(ods))
+method_vec[c(9)] <- "cubertnorm"
+names(method_vec) <- names(ods) 
+SD_logit <- syn(ods, method = method_vec, seed = SEED)
+SD <- tibble::as_tibble(SD_logit$syn)
 ```
 
-And plot to see univariate and bivariate distributions:  
-
-```{r plotCorr}
-library(GGally)
-tmp_od <- ods  |> select(all_of(c("weight", "bmi", "height"))) |> mutate(.set = "OD")
-tmp_sd <- syn_log_model$syn   |> select(all_of(c("weight", "bmi", "height"))) |> mutate(.set = "SD")
-ggpairs(bind_rows(tmp_od, tmp_sd), columns = c("weight", "bmi", "height"), mapping = aes(color = .set, alpha = 0.2))
-```
 
 # Validation process  
 
-We start with `compare` function from `synthpop` package to compare OD and SD visually:  
+Compute the variances:
 
-```{r ValCompare}
-compare(syn_log_model$syn , ods, utility.stats = "all")
+```{r}
+print("Variance relative difference:")
+diag((var(ods)-var(SD))/var(ods))
+```
+
+Compute the variances:
+
+```{r}
+print("Correlation difference:")
+(cor(ods)-cor(SD))
+```
+
+And plot to see univariate and bivariate distributions:
+
+```{r plotCorr, fig.width = 14, fig.height = 10}
+tmp_od <- ods %>% mutate(.set = "OD")
+tmp_sd <- SD %>% mutate(.set = "SD")
+ggpairs(bind_rows(tmp_od, tmp_sd), 
+        columns = names(ods), 
+        mapping = aes(color = .set, alpha = 0.2))
+#ggsave(file.path("../06 Figures/Fig_Corr_heatmap.pdf"), height = 4, width = 6)
 ```
 
 We proceed by computing the main statistics implemented in `synthpop` package using logistic regression.  
 
 ```{r ValStat}
-utilityGenLogit<- utility.gen(syn_log_model$syn , ods, method = "logit", 
+utilityGenLogit<- utility.gen(SD, ods, method = "logit", 
                                maxorder = 0, max.params = 1000, 
                                print.flag = FALSE, digits = 7,
                                resamp.method = NULL)
+
+# Compute counts & proportion
+n1 <- nrow(ods)
+n2 <- nrow(SD)
+c <- n2 / (n1 + n2)
+N <- n1 + n2
+q <- ncol(ods)
+alpha <- 0.05
+  
+# thresholds for pMSE (scaled chi-square) and decision
+scale_fac <- ((1 - c) * c) / N
+upper_p   <- stats::qchisq(1 - alpha, df = q) * scale_fac
+decision_pMSE <- ifelse(utilityGenLogit$pMSE > upper_p, FALSE, TRUE)
+
+# ---- SPECKS ----
+# threshold for SPECKS (asymptotic KS)
+Neff    <- n1 * n2 / (n1 + n2)
+k_alpha <- sqrt(-0.5 * log(alpha/2))
+crit_ks <- k_alpha / sqrt(Neff)
+decision_SPECKS <- ifelse(utilityGenLogit$SPECKS > crit_ks, FALSE, TRUE)
+
+# thresholds for PO50 (Binomial on percent scale)
+p0       <- c^2 + (1 - c)^2 # P(correct by chance)
+lower_k  <- stats::qbinom(alpha/2, N, p0)
+upper_k  <- stats::qbinom(1 - alpha/2, N, p0)
+lower_po <- (100 * lower_k / N) - 50
+upper_po <- (100 * upper_k / N) - 50
+decision_PO50 <- ifelse(utilityGenLogit$PO50 < lower_po | utilityGenLogit$PO50 > upper_po, FALSE, TRUE)
 ```
 
 Using current implementation, pMSE, SPECKS and PO50 derive in:  
 
 ```{r printStat}
-cat("Synthpop pMSE:", utilityGenLogit$pMSE, "\n")
-cat("Synthpop SPECKS:", utilityGenLogit$SPECKS, "\n")
-cat("Synthpop PO50:", utilityGenLogit$PO50, "\n")
+cat("Synthpop pMSE:", c(utilityGenLogit$pMSE, upper_p, decision_pMSE), "\n")
+cat("Synthpop SPECKS:", c(utilityGenLogit$SPECKS, crit_ks, decision_SPECKS), "\n")
+cat("Synthpop PO50:", c(utilityGenLogit$PO50, lower_po, upper_po, decision_PO50), "\n")
 ```
 
 Computing the pMSE using the same currnt implementation but also giving the threshold under the $H_0$ and the decision of accepting or not $H_0$.  
 
 ```{r pMSE}
-pMSE(ods, syn_log_model$syn )
+pMSE(ods, SD)
 ```
 We can see the same statistic as computed with synthpop package and it accepts $H_0$. 
 
 Computing the SPECKS using split-sample approach results in:  
 
 ```{r SPECKS}
-SPECKS(ods, syn_log_model$syn )
+SPECKS(ods, SD)
 ```
 We can see that the statistic is different as the computed with synthpop package and it does not accept $H_0$. 
 
 Computing the PO50 using split-sample approach results in:  
 
 ```{r PO50}
-PO50(ods, syn_log_model$syn )
+PO50(ods, SD)
 ```
 We can see that the statistic is different as the computed with synthpop package and it acceptS $H_0$. 
+
+
 
