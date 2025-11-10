@@ -87,7 +87,7 @@ tmp_sd <- SD %>% mutate(.set = "SD")
 ggpairs(bind_rows(tmp_od, tmp_sd), 
         columns = names(ods), 
         mapping = aes(color = .set, alpha = 0.2))
-#ggsave(file.path("../06 Figures/Fig_Corr_heatmap.pdf"), height = 4, width = 6)
+ggsave(file.path("../06 Figures/Fig_Corr_heatmap.png"), height = 8, width = 14)
 ```
 
 We proceed by computing the main statistics implemented in `synthpop` package using logistic regression.  
