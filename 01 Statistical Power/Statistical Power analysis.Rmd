@@ -1,7 +1,7 @@
 ---
-title: "Section X: 'title in the paper for section Statistical Power' "
+title: "Section 4.2. and Appendix C"
 subtitle: "Statistical Power analysis"
-author: "Nora Amama Ben Hassun, Jordi Cortés Martínez, Daniel Fernández"
+author: "Nora Amama Ben Hassun, Daniel Fernández, Jordi Cortés Martínez, Cecilio Angulo"
 output: 
   html_document:
     toc: yes
@@ -137,7 +137,7 @@ df_var_TT <- results %>%
                names_to  = "metric",
                values_to = "value",
                names_transform = list(metric = as.factor)) %>%
-  mutate(sigma = sigma - 1) %>%
+  mutate(RDV = 1 - 1/sigma) %>%
   filter((N/2) %in% c(250, 500, 1000),
          p %in% c(2, 5, 10, 50, 100))
 
@@ -150,7 +150,7 @@ df_var_SynthMeth <- results %>%
                names_to  = "metric",
                values_to = "value",
                names_transform = list(metric = as.factor)) %>%
-  mutate(sigma = sigma - 1) %>%
+  mutate(RDV = 1 - 1/sigma) %>%
   filter(N %in% c(250, 500, 1000),
          p %in% c(2, 5, 10, 50, 100))
 
@@ -163,7 +163,7 @@ df_var_SynthMeth <- results %>%
 ```{r summarySPECKSvarTT}
 (power_summary_SPECKS <- df_var_TT %>% 
   filter(metric == 'specks') %>%
-  summarize_stat_power_specks(xvar = "sigma"))
+  summarize_stat_power_specks(xvar = "RDV"))
 ```
 
 ### PO50  
@@ -171,7 +171,7 @@ df_var_SynthMeth <- results %>%
 ```{r summaryPO50varTT}
 (power_summary_PO50 <- df_var_TT %>% 
   filter(metric == 'po50') %>%
-  summarize_stat_power_po50(xvar = "sigma"))
+  summarize_stat_power_po50(xvar = "RDV"))
 ```
 
 ### pMSE  
@@ -179,7 +179,7 @@ df_var_SynthMeth <- results %>%
 ```{r summarypMSEvarSynthMeth}
 (power_summary_pMSE <- df_var_SynthMeth %>% 
   filter(metric == 'pMSE') %>%
-  summarize_stat_power_pMSE(xvar = "sigma"))
+  summarize_stat_power_pMSE(xvar = "RDV"))
 ```
 
 ## Line Plot of Empirical Power Evolution
@@ -187,7 +187,7 @@ df_var_SynthMeth <- results %>%
 ```{r evolutionVar, fig.height=4, fig.width=6}
 # Add metric variable
 power_summary_pMSE <- power_summary_pMSE %>% 
-  mutate(metric = 'pMSE')
+  mutate(metric = 'pMSE') 
 power_summary_SPECKS <- power_summary_SPECKS %>% 
   mutate(metric = 'SPECKS',
          N = N/2)
@@ -199,8 +199,8 @@ power_summary_PO50 <- power_summary_PO50 %>%
 power_summary <- bind_rows(power_summary_pMSE, power_summary_SPECKS, power_summary_PO50)
 
 plot_power_evolution(power_summary = power_summary, 
-                     param_title = "Increasing variability ($\\sigma$)",
-                     xvar = "sigma")
+                     param_title = "Variability deflation (RDV = 1 - $\\gamma$)",
+                     xvar = "RDV")
 
 ggsave(file.path("../06 Figures/Fig_Evol_Var.pdf"), height = 4, width = 6)
 ```
@@ -277,9 +277,9 @@ power_summary_PO50 <- power_summary_PO50 %>%
 power_summary <- bind_rows(power_summary_pMSE, power_summary_SPECKS, power_summary_PO50)
 
 plot_power_evolution(power_summary = power_summary, 
-                     param_title = "Adding Asymmetry ($\\xi$)",
+                     param_title = "Asymmetry level ($\\xi$)",
                      xvar = "xi")
-
+ggsave(file.path("../06 Figures/Fig_Evol_Assymetry.pdf"), height = 4, width = 6)
 ```
 
 # Scenario 4: Different correlation 
@@ -354,7 +354,7 @@ power_summary_PO50 <- power_summary_PO50 %>%
 power_summary <- bind_rows(power_summary_pMSE, power_summary_SPECKS, power_summary_PO50)
 
 plot_power_evolution(power_summary = power_summary, 
-                     param_title = "Increasing Correlated Variables ($\\rho$)",
+                     param_title = "Correlation in OD ($\\rho$)",
                      xvar = "rho")
 
 ggsave(file.path("../06 Figures/Fig_Evol_corr.pdf"), height = 4, width = 6)

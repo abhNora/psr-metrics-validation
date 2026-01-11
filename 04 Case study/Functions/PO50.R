@@ -12,7 +12,7 @@ PO50 <- function(OD, SD, split = 0.5, alpha = 0.05){
   
   # Fit logistic on full data, predict on same data
   logit_model <- glm(as.factor(label) ~ ., data = df_train, family = binomial)
-  df_test$propensity <- predict(logit_model, newdata = df_train, type = "response")
+  df_test$propensity <- predict(logit_model, newdata = df_test, type = "response")
   
   # Compute counts & proportion
   n1_test <- nrow(df_test[df_test$label==0, ])
@@ -40,5 +40,13 @@ PO50 <- function(OD, SD, split = 0.5, alpha = 0.05){
   # Accept H_0:
   decision <- ifelse(po50 < lower_po | po50 > upper_po, FALSE, TRUE)
   
-  return(c(po50 = po50, threshold_lower = lower_po, threshold_upper = upper_po, H0_accepted = as.numeric(decision)))
+  # p-value
+  p_lower <- stats::pbinom(correct_classifications, size = N_test, prob = p0)          
+  p_upper <- stats::pbinom(correct_classifications - 1, size = N_test, prob = p0, 
+                           lower.tail = FALSE)   
+  p_value <- 2 * min(p_lower, p_upper)
+  p_value <- min(p_value, 1)
+  
+  return(c(po50 = po50, threshold_lower = lower_po, threshold_upper = upper_po, 
+           H0_accepted = as.numeric(decision), p_value = p_value))
 }

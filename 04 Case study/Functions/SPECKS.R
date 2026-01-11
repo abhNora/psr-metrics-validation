@@ -12,7 +12,7 @@ SPECKS <- function(OD, SD, split = 0.5, alpha = 0.05){
   
   # Fit logistic on full data, predict on same data
   logit_model <- glm(as.factor(label) ~ ., data = df_train, family = binomial)
-  df_test$propensity <- predict(logit_model, newdata = df_train, type = "response")
+  df_test$propensity <- predict(logit_model, newdata = df_test, type = "response")
   
   # Compute counts & proportion
   n1_test <- nrow(df_test[df_test$label==0, ])
@@ -37,5 +37,13 @@ SPECKS <- function(OD, SD, split = 0.5, alpha = 0.05){
   # Accept H_0:
   decision <- ifelse(specks > crit_ks, FALSE, TRUE)
   
-  return(c(specks = specks, threshold = crit_ks, H0_accepted = as.numeric(decision)))
+  # p-value
+  p_value <- stats::ks.test(
+    df_test$propensity[df_test$label == 0],
+    df_test$propensity[df_test$label == 1],
+    exact = FALSE
+  )$p.value
+  
+  return(c(specks = specks, threshold = crit_ks, 
+           H0_accepted = as.numeric(decision), p_value = p_value))
 }

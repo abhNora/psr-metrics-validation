@@ -18,7 +18,7 @@ knitr::opts_chunk$set(echo = TRUE,
                       message = FALSE,
                       fig.align = "center",
                       out.width = "100%")
-SEED <- 7
+SEED <- 47
 RNGkind("L'Ecuyer-CMRG")   # optional but good default
 set.seed(SEED)
 ```
@@ -29,6 +29,7 @@ require(synthpop)
 require(tidyverse)
 require(GGally)
 require(reticulate)
+require(kableExtra)
 ```
 
 ```{r functions}
@@ -51,14 +52,53 @@ ods <- bodyPerformance %>%
 cor(ods, use = "pair")
 ```
 
+Statistics for the appendix:  
+
+```{r}
+summary_appendix <- bodyPerformance %>%
+  dplyr::select(where(is.numeric)) %>%
+  
+  tidyr::pivot_longer(
+    cols = everything(),     
+    names_to = "variable",   
+    values_to = "value"      
+  ) %>%
+  
+  dplyr::group_by(variable) %>%
+  dplyr::summarise(
+    count    = dplyr::n(),
+    minimum  = min(value, na.rm = TRUE),
+    p25      = quantile(value, 0.25, na.rm = TRUE),
+    mean     = mean(value, na.rm = TRUE),
+    median   = median(value, na.rm = TRUE),
+    p75      = quantile(value, 0.75, na.rm = TRUE),
+    maximum  = max(value, na.rm = TRUE),
+    variance = var(value, na.rm = TRUE),
+    sd       = sd(value, na.rm = TRUE),
+    cv       = sd(value, na.rm = TRUE) / mean(value, na.rm = TRUE),
+    .groups  = "drop"
+  )
+
+summary_appendix %>%
+  knitr::kable(
+    format = "latex",
+    booktabs = TRUE,
+    longtable = TRUE,
+    digits = 3,
+    caption = "Descriptive Statistics for Numeric Variables" 
+  )
+```
+
 
 # Generate SD 
 
 ```{r}
 method_vec <- rep("cart", ncol(ods))
-method_vec[c(9)] <- "cubertnorm"
+method_vec[1] <- "normrank"
+method_vec[9] <- "cubertnorm"
+method_vec[10] <- "sqrtnorm"
 names(method_vec) <- names(ods) 
-SD_logit <- syn(ods, method = method_vec, seed = SEED)
+SD_logit <- syn(ods, method = method_vec, seed = SEED, smoothing = "spline")
 SD <- tibble::as_tibble(SD_logit$syn)
 ```
 
@@ -76,18 +116,21 @@ Compute the variances:
 
 ```{r}
 print("Correlation difference:")
-(cor(ods)-cor(SD))
+(cor(ods, method = "spearman")-cor(SD, method = "spearman"))
 ```
 
 And plot to see univariate and bivariate distributions:
 
-```{r plotCorr, fig.width = 14, fig.height = 10}
+```{r plotCorr, fig.width = 8, fig.height = 6}
 tmp_od <- ods %>% mutate(.set = "OD")
 tmp_sd <- SD %>% mutate(.set = "SD")
 ggpairs(bind_rows(tmp_od, tmp_sd), 
-        columns = names(ods), 
-        mapping = aes(color = .set, alpha = 0.2))
-ggsave(file.path("../06 Figures/Fig_Corr_heatmap.png"), height = 8, width = 14)
+        columns = c("sit and bend forward_cm", "sit-ups counts", "broad jump_cm"), 
+        mapping = aes(color = .set),
+        lower = list(continuous = wrap("cor", method = "spearman")),
+        upper = list(continuous = wrap("points", alpha = 0.5)), 
+        diag  = list(continuous = wrap("densityDiag", alpha = 0.5)))
+#ggsave(file.path("../06 Figures/Fig_Corr_heatmap.png"), height = 6, width = 8)
 ```
 
 We proceed by computing the main statistics implemented in `synthpop` package using logistic regression.  
@@ -110,6 +153,10 @@ alpha <- 0.05
 scale_fac <- ((1 - c) * c) / N
 upper_p   <- stats::qchisq(1 - alpha, df = q) * scale_fac
 decision_pMSE <- ifelse(utilityGenLogit$pMSE > upper_p, FALSE, TRUE)
+# p-value
+statistic <- utilityGenLogit$pMSE / scale_fac
+p_value_pMSE <- pchisq(statistic, df = q, lower.tail=FALSE)
+
 
 # ---- SPECKS ----
 # threshold for SPECKS (asymptotic KS)
@@ -117,6 +164,11 @@ Neff    <- n1 * n2 / (n1 + n2)
 k_alpha <- sqrt(-0.5 * log(alpha/2))
 crit_ks <- k_alpha / sqrt(Neff)
 decision_SPECKS <- ifelse(utilityGenLogit$SPECKS > crit_ks, FALSE, TRUE)
+# p-value
+z <- utilityGenLogit$SPECKS * sqrt(Neff)
+j <- 1:100
+p_value_SPECKS <- 2 * sum( (-1)^(j-1) * exp(-2 * j^2 * z^2) )
+p_value_SPECKS <- max(min(p_value_SPECKS, 1), 0)
 
 # thresholds for PO50 (Binomial on percent scale)
 p0       <- c^2 + (1 - c)^2 # P(correct by chance)
@@ -125,14 +177,22 @@ upper_k  <- stats::qbinom(1 - alpha/2, N, p0)
 lower_po <- (100 * lower_k / N) - 50
 upper_po <- (100 * upper_k / N) - 50
 decision_PO50 <- ifelse(utilityGenLogit$PO50 < lower_po | utilityGenLogit$PO50 > upper_po, FALSE, TRUE)
+# p-value
+correct_classifications <- N * (utilityGenLogit$PO50 + 50) / 100
+p_lower <- stats::pbinom(correct_classifications, size = N, prob = p0)          
+p_upper <- stats::pbinom(correct_classifications - 1, size = N, prob = p0, 
+                         lower.tail = FALSE)   
+p_value_PO50 <- 2 * min(p_lower, p_upper)
+p_value_PO50 <- min(p_value_PO50, 1)
+
 ```
 
 Using current implementation, pMSE, SPECKS and PO50 derive in:  
 
 ```{r printStat}
-cat("Synthpop pMSE:", c(utilityGenLogit$pMSE, upper_p, decision_pMSE), "\n")
-cat("Synthpop SPECKS:", c(utilityGenLogit$SPECKS, crit_ks, decision_SPECKS), "\n")
-cat("Synthpop PO50:", c(utilityGenLogit$PO50, lower_po, upper_po, decision_PO50), "\n")
+cat("Synthpop pMSE:", c(utilityGenLogit$pMSE, upper_p, decision_pMSE, p_value_pMSE), "\n")
+cat("Synthpop SPECKS:", c(utilityGenLogit$SPECKS, crit_ks, decision_SPECKS, p_value_SPECKS), "\n")
+cat("Synthpop PO50:", c(utilityGenLogit$PO50, lower_po, upper_po, decision_PO50, p_value_PO50), "\n")
 ```
 
 Computing the pMSE using the same currnt implementation but also giving the threshold under the $H_0$ and the decision of accepting or not $H_0$.  
@@ -154,7 +214,6 @@ Computing the PO50 using split-sample approach results in:
 ```{r PO50}
 PO50(ods, SD)
 ```
-We can see that the statistic is different as the computed with synthpop package and it acceptS $H_0$. 
-
+We can see that the statistic is different as the computed with synthpop package and it accepts $H_0$. 
 
 

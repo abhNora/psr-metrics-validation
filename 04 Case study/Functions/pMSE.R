@@ -25,5 +25,10 @@ pMSE <- function(OD, SD, alpha = 0.05){
   # Accept H_0:
   decision <- ifelse(pMSE > upper_p, FALSE, TRUE)
   
-  return(c(pMSE = pMSE, threshold = upper_p, H0_accepted = as.numeric(decision)))
+  # p-value
+  statistic <- pMSE / scale_fac
+  p_value <- pchisq(statistic, df = q, lower.tail=FALSE)
+  
+  return(c(pMSE = pMSE, threshold = upper_p, 
+           H0_accepted = as.numeric(decision), p_value = p_value))
 }
