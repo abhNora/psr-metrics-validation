@@ -1,3 +1,28 @@
+#' Summarise empirical power for PO50 across simulation scenarios
+#'
+#' This function computes Monte Carlo estimates of statistical power for the PO50
+#' test by applying the PO50 rejection rule at level `alpha` within each scenario.
+#' For each `(N, p, xvar)` combination, it derives the null acceptance region by
+#' mapping binomial quantiles for the number of correct classifications to the PO50
+#' scale, and then estimates power as the proportion of Monte Carlo replicates that
+#' fall outside this region. It also reports a confidence interval for the estimated
+#' rejection probability via `stats::prop.test()`, together with Monte Carlo precision
+#' summaries.
+#'
+#' @param df A data frame of PO50 simulation results in long format. Must contain
+#'   `value` (observed PO50), `N`, `p`, `n1_metrics`, `n2_metrics`, `N_metrics`,
+#'   and `c_metrics`, as well as the scenario parameter column named by `xvar`
+#'   (e.g., `delta`, `RDV`, `rho`, `xi`).
+#' @param alpha Numeric significance level used to compute the two-sided rejection
+#'   cutoffs (default: 0.05).
+#' @param xvar Character string giving the name of the scenario parameter column
+#'   to group by (default: `"delta"`).
+#'
+#' @return A data frame with one row per `(N, p, xvar, n1_metrics, n2_metrics,
+#'   N_metrics, c_metrics)` scenario, containing: `h_sim` (number of Monte Carlo
+#'   replicates), `phat` (empirical power in %), `LCL`/`UCL` (confidence limits in %),
+#'   `sd` (Monte Carlo standard deviation in %), and `CV` (coefficient of variation).
+#' @export
 summarize_stat_power_po50 <- function(df, alpha = 0.05, xvar = "delta"){
   xvar <- rlang::sym(xvar)
   

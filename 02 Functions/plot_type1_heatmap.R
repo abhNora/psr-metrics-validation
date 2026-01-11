@@ -1,3 +1,20 @@
+#' Plot a heatmap of empirical Type I error rates across simulation scenarios
+#'
+#' This function visualises Monte Carlo Type I error results as a heatmap over the
+#' scenario grid defined by sample size and number of variables. Each tile reports
+#' the estimated Type I error rate (`phat`, in %) and its Monte Carlo standard
+#' deviation (`sd`) in the form `"phat (sd)"`. Results are faceted by `metric`.
+#'
+#' @param type1_summary A data frame summarising Type I error results.
+#'   Must contain the columns `metric`, `n` (sample size), `p` (number of variables),
+#'   `phat` (Type I error rate in %), and `sd` (Monte Carlo standard deviation in %).
+#' @param sample_sizes Numeric vector of sample sizes used in the simulation grid.
+#'   Included for interface consistency; not used directly by the current implementation.
+#' @param num_variables Numeric vector of numbers of variables used in the simulation grid.
+#'   Included for interface consistency; not used directly by the current implementation.
+#'
+#' @return A `ggplot` object representing the faceted heatmap.
+#' @export
 plot_type1_heatmap <- function(type1_summary,
                                sample_sizes,
                                num_variables) {

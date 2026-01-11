@@ -1,3 +1,25 @@
+#' Plot empirical power curves across scenarios
+#'
+#' For each `(N, p)` configuration, this function plots the empirical statistical
+#' power (`phat`, in %) as a function of a scenario parameter (e.g., mean shift,
+#' variance deflation, asymmetry, correlation). Curves are overlaid by `metric`
+#' and displayed in a faceted grid with `N` in rows and `p` in columns.
+#'
+#' The output is a single ggplot object that can be printed, further styled, or
+#' saved for inclusion in the manuscript.
+#'
+#' @param power_summary A data frame summarising empirical power.
+#'   Must contain the columns `N`, `p`, `metric`, `phat`, and the parameter
+#'   specified in `xvar`. The column referenced by `xvar` should be coercible to
+#'   numeric.
+#' @param param_title Character string used to label the x-axis and plot title
+#'   (LaTeX is supported via `latex2exp::TeX()`, e.g., `"Mean shift ($\\\\Delta$)"`).
+#' @param xvar Character string giving the name of the parameter column to plot
+#'   on the x-axis (default: `"delta"`).
+#'
+#' @return A `ggplot` object.
+#' @export
+
 plot_power_evolution <- function(power_summary, param_title, xvar = "delta") {
   
   power_summary <- power_summary %>% mutate(!!xvar := as.numeric(.data[[xvar]]))

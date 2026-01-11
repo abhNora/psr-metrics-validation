@@ -1,3 +1,24 @@
+#' Summarise empirical Type I error for pMSE, SPECKS, and PO50 across scenarios
+#'
+#' Given a list of Monte Carlo simulation outputs (one element per scenario), this
+#' function computes the empirical Type I error rate for each resemblance metric
+#' by applying its corresponding rejection rule at significance level `alpha`.
+#' For each scenario, it returns the estimated rejection probability (`phat`, in %),
+#' a confidence interval from `stats::prop.test()`, and simple Monte Carlo precision
+#' summaries.
+#'
+#' @param results A named list of simulation results, where each element corresponds
+#'   to one scenario and contains the scenario parameters (`N`, `p`, `n1_metrics`,
+#'   `n2_metrics`, `N_metrics`, `c_metrics`) and vectors of simulated metric values
+#'   (`pMSE`, `specks`, `po50`).
+#' @param alpha Numeric significance level used to compute rejection cutoffs
+#'   (default: 0.05).
+#'
+#' @return A tibble with one row per `(scenario, metric)` combination, containing
+#'   scenario identifiers (`N`, `p`, `n`, `n1`, `n2`), the metric name (`metric`),
+#'   the empirical Type I error rate (`phat`, in %), confidence limits (`LCL`, `UCL`,
+#'   in %), and Monte Carlo precision summaries (`sd`, `CV`).
+#' @export
 summarize_type1_error <- function(results, alpha = 0.05) {
   purrr::imap_dfr(results, function(sim, scenario) {
     # extract scenario parameters

@@ -46,6 +46,10 @@ source(file.path("../02 Functions/summarize_type1_error.R"))
 source(file.path("../02 Functions/plot_type1_heatmap.R"))
 ```
 
+**Purpose.** This notebook reproduces the Type I error results reported in Section 4.1 (simulation-based evaluation under $H_0$).  
+**How to run.** Execute the document from the repository root; required inputs are `../03 Workspace/SynthpopMethodology.RData` and `../03 Workspace/TrainTestApproach.RData`. Outputs are saved to `../06 Figures/`.
+
+
 # Synthpop Methodology  
 
 ```{r dataSynthMeth}
@@ -176,7 +180,7 @@ annotate_figure(Fig_EmpTheo_Synth,
   top = text_grob("Empirical vs. Theoretical Densities", face = "bold", size = 16)
 )
 
-ggsave(file.path("../06 Figures/Fig_EmpTheo_synth.pdf"), height = 3.5, width = 7)
+#ggsave(file.path("../06 Figures/Fig_EmpTheo_synth.pdf"), height = 3.5, width = 7)
 ```
 
 
@@ -195,7 +199,7 @@ ggsave(file.path("../06 Figures/Fig_EmpTheo_synth.pdf"), height = 3.5, width = 7
 ```{r heatmapSynthMeth, fig.height=4.5, fig.width=4.5}
 plot_type1_heatmap(type1_summary, sample_sizes, num_variables)
 
-ggsave(file.path("../06 Figures/Fig_Heatmap_synth.pdf"), height = 4.5, width = 4.5)
+#ggsave(file.path("../06 Figures/Fig_Heatmap_synth.pdf"), height = 4.5, width = 4.5)
 ```
 
 # Train/test  
@@ -329,7 +333,7 @@ annotate_figure(Fig_EmpTheo_TT,
   top = text_grob("Empirical vs. Theoretical Densities", face = "bold", size = 16)
 )
 
-ggsave(file.path("../06 Figures/Fig_EmpTheo_TT.pdf"), height = 3.5, width = 7)
+#ggsave(file.path("../06 Figures/Fig_EmpTheo_TT.pdf"), height = 3.5, width = 7)
 ```
 
 ## Type I Error Rates  
@@ -347,7 +351,7 @@ ggsave(file.path("../06 Figures/Fig_EmpTheo_TT.pdf"), height = 3.5, width = 7)
 ```{r heatmapTT, fig.height=4.5, fig.width=4.5}
 plot_type1_heatmap(type1_summary, sample_sizes, num_variables)
 
-ggsave(file.path("../06 Figures/Fig_Heatmap_TT.pdf"), height = 4.5, width = 4.5)
+#ggsave(file.path("../06 Figures/Fig_Heatmap_TT.pdf"), height = 4.5, width = 4.5)
 ```
 
 

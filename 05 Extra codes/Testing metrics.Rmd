@@ -1,13 +1,24 @@
 ---
-title: "Proves potència"
-author: "Nora Amama Ben Hassun"
-output: html_document
+title: "Testing metrics"
+author: "Nora Amama Ben Hassun, Daniel Fernández, Jordi Cortés Martínez, Cecilio Angulo"
+output: 
+  html_document:
+    toc: yes
+    toc_depth: 3
+    toc_float: true
+    number_sections: no
+    code_folding: hide 
+    theme: "spacelab"
+    df_print: "paged"
 ---
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
 set.seed(12345)
 ```
+
+**Purpose.** This notebook provides a minimal, fully reproducible toy example illustrating out-of-sample propensity-score separation under (i) a mean shift and (ii) a variance change, using a 50/50 train–test split.  
+
 
 # Mean
 

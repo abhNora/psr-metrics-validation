@@ -1,3 +1,21 @@
+#' Plot empirical vs theoretical densities by scenario
+#'
+#' For each scenario (defined by `N_metrics` and `p`), this function overlays
+#' (i) the empirical kernel density estimate of the simulated metric values and
+#' (ii) the corresponding theoretical density under the null.
+#'
+#' The output is a list of ggplot objects, one per scenario, which can be saved
+#' or arranged into multi-panel figures.
+#'
+#' @param df_emp A data frame of empirical simulation results for one metric.
+#'   Must contain `value`, `N_metrics`, `p`, and (for the subtitle) `N`,
+#'   `n1_metrics`, `n2_metrics`.
+#' @param df_theo A data frame of theoretical densities under the null.
+#'   Must contain `x`, `density`, `N_metrics`, and `p`.
+#' @param metric_name Character string used in plot titles/axis labels.
+#'
+#' @return A list of ggplot objects, one per `(N_metrics, p)` scenario.
+#' @export
 plot_empirical_theoretical <- function(df_emp, df2_theo, metricName){
   # Split dataframes by scenario
   df1_list <- df_emp %>%

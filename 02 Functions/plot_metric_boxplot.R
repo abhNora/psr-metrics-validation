@@ -1,3 +1,19 @@
+#' Plot faceted boxplots of metric distributions by scenario
+#'
+#' For each metric level in `df$metric`, this function produces a faceted boxplot
+#' grid that summarizes the distribution of simulated metric values across the
+#' `(N, p)` scenario grid.
+#'
+#' The output is a named list of ggplot objects, one per metric, which can be
+#' printed individually or arranged into multi-panel figures.
+#'
+#' @param df A data frame of simulation results in long format.
+#'   Must contain `N`, `p`, `metric`, and `value`. `metric` should be a factor so
+#'   that `levels(df$metric)` controls the ordering and naming of the returned
+#'   plots.
+#'
+#' @return A named list of ggplot objects, one per metric level.
+#' @export
 plot_metric_boxplot <- function(df){
   # Generate one boxplot grid per metric
   plots <- purrr::map(levels(df$metric), function(m) {
