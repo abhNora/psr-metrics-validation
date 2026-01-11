@@ -1,0 +1,171 @@
+---
+title: "Proves potència"
+author: "Nora Amama Ben Hassun"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+set.seed(12345)
+```
+
+# Mean
+
+```{r}
+set.seed(12345)
+# sample size
+no <- ns <- 50 
+N <- no + ns 
+
+# Creating original and synthetic datasets + response variable indicator
+dO <- rnorm(n = no, mean = 0, sd = 1)
+dS <- rnorm(n = ns, mean = 1, sd = 1)
+x <- c(dO,dS)
+y <- c(rep(0,no),rep(1,ns))
+d <- data.frame(y, x)
+
+# Split train test dataset
+idx <- caret::createDataPartition(y = d$y, p = 0.5, list = FALSE)
+d_train <- d[idx, ]
+d_test <- d[-idx, ]
+
+# Regression model 
+m1 <- glm(y ~ x, data = d_train, family = binomial)
+p <- predict(m1, newdata = d_test, type = 'response')
+
+# Plots
+n1 <- sum(d_test$y == 0)
+n2 <- sum(d_test$y == 1)
+boxplot(p ~ d_test$y, ylim = c(0, 1), 
+        names = c(paste0("Original (n = ", n1, ")"),
+                  paste0("Synthetic (n = ", n2, ")")),
+        main = "Boxplot PS")
+
+plot(ecdf(p[1:n1]),
+     main = c(paste0("ECDF ", n1 + n2)), 
+     xlab = "p", ylab = "F(p)")
+lines(ecdf(p[(n1+1):(n1+n2)]),col=2)
+
+abline(v = n2/(n1+n2), lty = 2)
+
+```
+
+```{r}
+set.seed(12345)
+# sample size
+no <- ns <- 10000 
+N <- no + ns 
+
+# Creating original and synthetic datasets + response variable indicator
+dO <- rnorm(n = no, mean = 0, sd = 1)
+dS <- rnorm(n = ns, mean = 1, sd = 1)
+x <- c(dO,dS)
+y <- c(rep(0,no),rep(1,ns))
+d <- data.frame(y, x)
+
+# Split train test dataset
+idx <- caret::createDataPartition(y = d$y, p = 0.5, list = FALSE)
+d_train <- d[idx, ]
+d_test <- d[-idx, ]
+
+# Regression model 
+m1 <- glm(y ~ x, data = d_train, family = binomial)
+p <- predict(m1, newdata = d_test, type = 'response')
+
+# Plots
+n1 <- sum(d_test$y == 0)
+n2 <- sum(d_test$y == 1)
+boxplot(p ~ d_test$y, ylim = c(0, 1), 
+        names = c(paste0("Original (n = ", n1, ")"),
+                  paste0("Synthetic (n = ", n2, ")")),
+        main = "Boxplot PS")
+
+plot(ecdf(p[1:n1]),
+     main = c(paste0("ECDF ", n1 + n2)), 
+     xlab = "p", ylab = "F(p)")
+lines(ecdf(p[(n1+1):(n1+n2)]),col=2)
+
+abline(v = n2/(n1+n2), lty = 2)
+
+```
+
+# Variance
+
+```{r}
+set.seed(12345)
+# sample size
+no <- ns <- 50 
+N <- no + ns 
+
+# Creating original and synthetic datasets + response variable indicator
+dO <- rnorm(n = no, mean = 1, sd = 1)
+dS <- rnorm(n = ns, mean = 1, sd = 4)
+x <- c(dO,dS)
+y <- c(rep(0,no),rep(1,ns))
+d <- data.frame(y, x)
+
+# Split train test dataset
+idx <- caret::createDataPartition(y = d$y, p = 0.5, list = FALSE)
+d_train <- d[idx, ]
+d_test <- d[-idx, ]
+
+# Regression model 
+m1 <- glm(y ~ x, data = d_train, family = binomial)
+p <- predict(m1, newdata = d_test, type = 'response')
+
+# Plots
+n1 <- sum(d_test$y == 0)
+n2 <- sum(d_test$y == 1)
+boxplot(p ~ d_test$y, ylim = c(0, 1), 
+        names = c(paste0("Original (n = ", n1, ")"),
+                  paste0("Synthetic (n = ", n2, ")")),
+        main = "Boxplot PS")
+
+plot(ecdf(p[1:n1]),
+     main = c(paste0("ECDF ", n1 + n2)), 
+     xlab = "p", ylab = "F(p)")
+lines(ecdf(p[(n1+1):(n1+n2)]),col=2)
+
+abline(v = n2/(n1+n2), lty = 2)
+
+```
+
+```{r}
+set.seed(12345)
+# sample size
+no <- ns <- 20000 
+N <- no + ns 
+
+# Creating original and synthetic datasets + response variable indicator
+dO <- rnorm(n = no, mean = 1, sd = 1)
+dS <- rnorm(n = ns, mean = 1, sd = 4)
+x <- c(dO,dS)
+y <- c(rep(0,no),rep(1,ns))
+d <- data.frame(y, x)
+
+# Split train test dataset
+idx <- caret::createDataPartition(y = d$y, p = 0.5, list = FALSE)
+d_train <- d[idx, ]
+d_test <- d[-idx, ]
+
+# Regression model 
+m1 <- glm(y ~ x, data = d_train, family = binomial)
+p <- predict(m1, newdata = d_test, type = 'response')
+
+# Plots
+n1 <- sum(d_test$y == 0)
+n2 <- sum(d_test$y == 1)
+boxplot(p ~ d_test$y, ylim = c(0, 1), 
+        names = c(paste0("Original (n = ", n1, ")"),
+                  paste0("Synthetic (n = ", n2, ")")),
+        main = "Boxplot PS")
+
+plot(ecdf(p[1:n1]),
+     main = c(paste0("ECDF ", n1 + n2)), 
+     xlab = "p", ylab = "F(p)")
+lines(ecdf(p[(n1+1):(n1+n2)]),col=2)
+
+abline(v = n2/(n1+n2), lty = 2)
+
+```
+

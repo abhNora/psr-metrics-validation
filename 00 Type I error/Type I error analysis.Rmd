@@ -1,7 +1,7 @@
 ---
-title: "Section X: 'title in the paper for section type I error' "
+title: "Section 4.1."
 subtitle: "Type I error analysis"
-author: "Nora Amama Ben Hassun, Jordi Cortés Martínez, Daniel Fernández"
+author: "Nora Amama Ben Hassun, Daniel Fernández, Jordi Cortés Martínez, Cecilio Angulo"
 output: 
   html_document:
     toc: yes
