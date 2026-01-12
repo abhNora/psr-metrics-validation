@@ -1,9 +1,10 @@
-# Paper repository: ``Enhanced validation of tabular Synthetic Data: assessing Propensity Score Resemblance Metrics''  
+# Paper repository: ``Propensity score resemblance metrics for synthetic tabular data: calibration, power, and split-sample evaluation''  
 
 This repository contains all the material generated for the development of the paper to evaluate the resemblance metrics based on the propensity score currently used for the synthetic data validation process.  
 
 An overview of the folders in the repository are:
-IMAGE IN GENERAL
+![Workflow code](https://github.com/user-attachments/assets/896ad6ef-6e61-4b2b-9850-0d0d4f1a956e)
+
 
 For the development of the first stage of the paper, the workflow for the files is as follows:
 IMAGE OF TYPE I ERROR WORKFLOW
